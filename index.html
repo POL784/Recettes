@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Semainier Gourmand — Menus & Recettes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#EAE3D5',
+            sage: {
+              50: '#F2F6F3',
+              100: '#E3ECE6',
+              600: '#5B7A68',
+              700: '#496354',
+            },
+            terracotta: {
+              50: '#FBF0EC',
+              100: '#F5DFD6',
+              500: '#C86B4B',
+              600: '#B05A3C',
+            },
+            ink: '#2D2A26',
+            muted: '#6E675F',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2D2A26;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom scrollbar discrète */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8CFC0;
+      border-radius: 9999px;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- En-tête principal -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sand sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-terracotta-500 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif-title text-xl sm:text-2xl font-bold text-ink leading-tight">Mon Semainier Gourmand</h1>
+            <p class="text-xs sm:text-sm text-muted">Foyer de 2 personnes · Samedi au Vendredi · Budget cible 85–95 €</p>
+          </div>
+        </div>
+
+        <!-- Navigation 3 onglets -->
+        <nav class="flex bg-cream p-1 rounded-xl border border-sand self-start sm:self-auto w-full sm:w-auto overflow-x-auto" aria-label="Navigation principale">
+          <button id="tab-btn-menu" onclick="switchTab('menu')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap bg-white text-terracotta-600 shadow-sm">
+            Menu de la semaine
+          </button>
+          <button id="tab-btn-recipes" onclick="switchTab('recipes')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink transition-all whitespace-nowrap">
+            Propositions de recettes
+          </button>
+          <button id="tab-btn-archives" onclick="switchTab('archives')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink transition-all whitespace-nowrap flex items-center justify-center gap-1.5">
+            Archives
+            <span id="archive-count-badge" class="text-xs px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">1</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== ONGLET 1 : MENU DE LA SEMAINE ==================== -->
+    <section id="view-menu" class="space-y-8">
+      <!-- Bandeau de la semaine & actions -->
+      <div class="bg-white rounded-2xl border border-sand p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-1">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">
+                Semaine en cours
+              </span>
+              <span id="week-budget-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">
+                Budget estimé : ~89 €
+              </span>
+            </div>
+            <h2 id="current-week-title" class="font-serif-title text-2xl sm:text-3xl font-bold text-ink">
+              Semaine du Samedi 12 au Vendredi 18 Décembre
+            </h2>
+            <p class="text-sm text-muted mt-1.5">
+              <strong>Petits-déjeuners (2 pers. / jour) :</strong> Tartines de pain au levain maison (seigle, T80, épeautre), beurre végétal Flora et confiture allégée.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="openArchiveModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium transition-colors shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+              Archiver cette semaine
+            </button>
+            <button onclick="generateNewWeek()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cream hover:bg-sand/60 text-ink border border-sand text-sm font-medium transition-colors">
+              <svg class="w-4 h-4 text-terracotta-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              Générer une nouvelle semaine
+            </button>
+            <button onclick="copyForIsabelle()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-medium transition-colors shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              Copier pour Isabelle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des 7 jours (Samedi au Vendredi) -->
+      <div id="week-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Injecté par JS -->
+      </div>
+
+      <!-- Liste de courses organisée par enseigne -->
+      <div class="bg-white rounded-2xl border border-sand p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sand">
+          <div>
+            <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-ink">Liste de courses de la semaine</h3>
+            <p class="text-sm text-muted">Regroupée par enseigne habituelle · Cochez au fil de vos achats</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="grocery-total-display" class="text-base font-bold text-terracotta-600 bg-terracotta-50 px-3.5 py-1.5 rounded-xl border border-terracotta-100">
+              Total estimé : 89,00 €
+            </span>
+            <button onclick="resetCheckedGroceries()" class="text-xs font-medium text-muted hover:text-ink underline">
+              Tout décocher
+            </button>
+          </div>
+        </div>
+
+        <div id="grocery-list-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-5">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : PROPOSITIONS DE RECETTES ==================== -->
+    <section id="view-recipes" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-sand p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif-title text-2xl font-bold text-ink">Carnet de recettes du foyer</h2>
+            <p class="text-sm text-muted">18 recettes pensées avec vos ingrédients favoris (sans choux de Bruxelles, sans excès de feta)</p>
+          </div>
+          <!-- Recherche -->
+          <div class="relative w-full md:w-72">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="recipe-search" type="text" oninput="renderRecipesCatalog()" placeholder="Rechercher (miso, patate douce, cabillaud...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage-600">
+          </div>
+        </div>
+
+        <!-- Filtres catégories -->
+        <div id="recipe-filters" class="flex flex-wrap gap-2">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Grille des recettes -->
+      <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : ARCHIVES ==================== -->
+    <section id="view-archives" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-sand p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif-title text-2xl font-bold text-ink">Semaines archivées</h2>
+          <p class="text-sm text-muted">Retrouvez vos anciens semainiers et restaurez-les en un clic.</p>
+        </div>
+        <button onclick="openArchiveModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Archiver la semaine actuelle
+        </button>
+      </div>
+
+      <div id="archives-list" class="space-y-4">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALE : DÉTAIL RECETTE ==================== -->
+  <div id="modal-recipe" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-recipe')">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-sand">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-sm px-6 py-4 border-b border-sand flex items-start justify-between gap-4">
+        <div>
+          <div id="mr-tags" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+          <h3 id="mr-title" class="font-serif-title text-xl sm:text-2xl font-bold text-ink"></h3>
+        </div>
+        <button onclick="closeModal('modal-recipe')" class="p-2 rounded-lg text-muted hover:bg-cream hover:text-ink" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div id="mr-meta" class="flex flex-wrap gap-4 text-sm text-muted bg-cream p-3.5 rounded-xl border border-sand"></div>
+        <div>
+          <h4 class="font-serif-title text-lg font-bold text-ink mb-2.5">Ingrédients (pour 2 personnes)</h4>
+          <ul id="mr-ingredients" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-ink"></ul>
+        </div>
+        <div>
+          <h4 class="font-serif-title text-lg font-bold text-ink mb-2.5">Étapes de préparation</h4>
+          <ol id="mr-steps" class="space-y-3 text-sm text-ink leading-relaxed"></ol>
+        </div>
+        <!-- Assigner directement au menu -->
+        <div class="pt-4 border-t border-sand bg-sage-50/70 -mx-6 -mb-6 p-6 rounded-b-2xl">
+          <p class="text-sm font-semibold text-sage-700 mb-3">Intégrer cette recette au menu de la semaine :</p>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <select id="mr-assign-day" class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-sand text-sm">
+              <option value="0">Samedi</option>
+              <option value="1">Dimanche</option>
+              <option value="2">Lundi</option>
+              <option value="3">Mardi</option>
+              <option value="4">Mercredi</option>
+              <option value="5">Jeudi</option>
+              <option value="6">Vendredi</option>
+            </select>
+            <select id="mr-assign-slot" class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-sand text-sm">
+              <option value="lunch">Déjeuner</option>
+              <option value="dinner">Dîner</option>
+            </select>
+            <button onclick="assignCurrentModalRecipe()" class="px-5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold transition-colors">
+              Ajouter au menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : CHANGER UN PLAT ==================== -->
+  <div id="modal-swap" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-swap')">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-xl border border-sand">
+      <div class="px-6 py-4 border-b border-sand flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-title text-xl font-bold text-ink">Changer ce repas</h3>
+          <p id="ms-subtitle" class="text-xs text-muted mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-swap')" class="p-2 rounded-lg text-muted hover:bg-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 border-b border-sand bg-cream/60">
+        <input id="swap-search" type="text" oninput="renderSwapOptions()" placeholder="Filtrer les recettes..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage-600">
+      </div>
+      <div id="swap-options-list" class="p-4 overflow-y-auto space-y-2 flex-1">
+        <!-- Injecté par JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : ARCHIVER LA SEMAINE ==================== -->
+  <div id="modal-archive" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-archive')">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-sand space-y-4">
+      <h3 class="font-serif-title text-xl font-bold text-ink">Archiver cette semaine</h3>
+      <p class="text-sm text-muted">Donnez un titre à cette semaine pour la retrouver facilement dans vos archives.</p>
+      <div>
+        <label for="archive-title-input" class="block text-xs font-semibold text-muted uppercase tracking-wide mb-1.5">Titre de l'archive</label>
+        <input id="archive-title-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage-600">
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeModal('modal-archive')" class="px-4 py-2 rounded-xl text-sm font-medium text-muted hover:bg-cream">Annuler</button>
+        <button onclick="confirmArchiveWeek()" class="px-5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold">Archiver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteneur Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CATALOGUE DE 18 RECETTES COMPLÈTES (INGRÉDIENTS FAVORIS DU FOYER)
+    // =========================================================================
+    const RECIPES = [
+      {
+        id: 'risotto-poireaux',
+        title: 'Risotto crémeux aux poireaux, champignons et crème d\'avoine',
+        categories: ['Végétarien'],
+        prepTime: '15 min',
+        cookTime: '25 min',
+        cost: 7.5,
+        ingredients: [
+          '180 g de riz à risotto (Arborio)',
+          '2 poireaux émincés',
+          '250 g de champignons de Paris',
+          '10 cl de crème d\'avoine bio',
+          '1 citron (zeste et filet de jus)',
+          '70 cl de bouillon de légumes chaud',
+          '1 oignon, 2 c. à s. d\'huile d\'olive',
+          '40 g d\'emmental râpé (ou parmesan)'
+        ],
+        steps: [
+          'Lavez et émincez finement les poireaux et les champignons. Faites-les revenir 8 min dans une sauteuse avec un filet d\'huile d\'olive, puis réservez.',
+          'Dans la même sauteuse, faites nacrer le riz à risotto avec l\'oignon ciselé pendant 2 minutes.',
+          'Ajoutez le bouillon chaud louche par louche, en remuant régulièrement jusqu\'à absorption complète (environ 18 minutes).',
+          'Incorporez les poireaux, les champignons, la crème d\'avoine, le fromage râpé et le zeste de citron hors du feu. Servez bien crémeux.'
+        ]
+      },
+      {
+        id: 'cabillaud-panko',
+        title: 'Filets de cabillaud panés au panko, purée de patate douce et carottes rôties au gingembre',
+        categories: ['Poisson'],
+        prepTime: '15 min',
+        cookTime: '25 min',
+        cost: 11.5,
+        ingredients: [
+          '300 g de dos de cabillaud (Grand Frais)',
+          '60 g de chapelure panko',
+          '1 œuf battu',
+          '500 g de patates douces',
+          '400 g de carottes',
+          '2 cm de gingembre frais râpé',
+          '1 filet de citron, huile d\'olive, sel, poivre'
+        ],
+        steps: [
+          'Préchauffez le four à 200 °C. Coupez les carottes en bâtonnets, enrobez-les d\'huile d\'olive et de gingembre râpé, puis enfournez 25 min.',
+          'Épluchez et coupez les patates douces en cubes. Faites-les cuire 15 min à l\'eau bouillante salée, puis écrasez-les en purée avec un filet d\'huile d\'olive.',
+          'Passez les morceaux de cabillaud dans l\'œuf battu puis dans la chapelure panko.',
+          'Faites dorer le poisson 3 à 4 min par face dans une poêle huilée. Servez avec un filet de citron.'
+        ]
+      },
+      {
+        id: 'poulet-citron-quinoa',
+        title: 'Poulet rôti au citron, quinoa et courgettes sautées',
+        categories: ['Viande'],
+        prepTime: '10 min',
+        cookTime: '35 min',
+        cost: 9.0,
+        ingredients: [
+          '2 cuisses de poulet (Boucher local)',
+          '150 g de quinoa rincé',
+          '2 courgettes en demi-rondelles',
+          '1 citron jaune (jus et quartiers)',
+          '2 gousses d\'ail, thym ou romarin',
+          'Huile d\'olive, sel, poivre'
+        ],
+        steps: [
+          'Déposez les cuisses de poulet dans un plat avec l\'ail, les herbes, le jus de citron et un filet d\'huile d\'olive. Enfournez 35 min à 200 °C.',
+          'Pendant ce temps, faites cuire le quinoa dans 2 fois son volume d\'eau salée pendant 12 à 15 min.',
+          'Faites sauter les courgettes à feu vif dans une poêle avec un peu d\'huile d\'olive et d\'ail pendant 8 min.',
+          'Servez le poulet doré arrosé de son jus citronné avec le quinoa et les courgettes.'
+        ]
+      },
+      {
+        id: 'soupe-miso',
+        title: 'Soupe miso maison aux poireaux, carottes, vermicelles et œuf mollet',
+        categories: ['Végétarien', 'Asiatique / Épicé', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 5.5,
+        ingredients: [
+          '1 beau poireau (blanc et vert tendre)',
+          '2 carottes moyennes',
+          '2 œufs',
+          '80 à 100 g de vermicelles de riz (ou riz cuit)',
+          '2 c. à s. de pâte miso',
+          '1 litre d\'eau (ou bouillon léger)',
+          '2 cm de gingembre frais râpé',
+          '1 c. à s. de sauce soja japonaise, cébette, citron vert'
+        ],
+        steps: [
+          'Lavez et émincez finement le poireau en rondelles. Pelez les carottes et coupez-les en fines demi-rondelles.',
+          'Plongez les œufs dans l\'eau frémissante pendant 6 minutes chrono, passez-les sous l\'eau glacée puis écalez-les.',
+          'Faites revenir poireaux, carottes et gingembre râpé 3 à 4 min dans un filet d\'huile sans colorer.',
+          'Versez l\'eau et la sauce soja, laissez mijoter 8 à 10 min à couvert.',
+          'Plongez les vermicelles de riz 2 à 3 min dans le bouillon frémissant.',
+          'Coupez le feu (le miso ne doit jamais bouillir). Délayez la pâte miso dans une louche de bouillon puis incorporez-la à la casserole. Servez avec l\'œuf mollet coupé en deux et la cébette.'
+        ]
+      },
+      {
+        id: 'chili-haricots-rouges',
+        title: 'Chili végétarien aux haricots rouges, patate douce et citron vert',
+        categories: ['Végétarien', 'Asiatique / Épicé'],
+        prepTime: '15 min',
+        cookTime: '25 min',
+        cost: 6.5,
+        ingredients: [
+          '1 boîte de haricots rouges (400 g) rincés',
+          '1 grosse patate douce en dés',
+          '1 boîte de tomates concassées (400 g)',
+          '1 oignon, 2 gousses d\'ail',
+          '1 c. à c. de cumin, paprika doux',
+          '1 citron vert, 150 g de riz basmati'
+        ],
+        steps: [
+          'Faites revenir l\'oignon et l\'ail émincés avec le cumin et le paprika pendant 3 minutes.',
+          'Ajoutez les dés de patate douce et les tomates concassées avec un demi-verre d\'eau. Laissez mijoter 15 min à couvert.',
+          'Incorporez les haricots rouges et poursuivez la cuisson 10 min jusqu\'à ce que la patate douce soit fondante.',
+          'Servez avec du riz cuit et un généreux filet de jus de citron vert (gardez 1 part pour le lendemain midi !).'
+        ]
+      },
+      {
+        id: 'pates-creme-avoine',
+        title: 'Pâtes crémeuses à la crème d\'avoine, poireaux fondants et champignons',
+        categories: ['Végétarien', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 6.0,
+        ingredients: [
+          '200 g de pâtes',
+          '2 poireaux émincés',
+          '200 g de champignons de Paris',
+          '20 cl de crème d\'avoine bio',
+          '1 gousse d\'ail, 40 g d\'emmental râpé',
+          'Huile d\'olive, poivre du moulin'
+        ],
+        steps: [
+          'Faites cuire les pâtes al dente dans un grand volume d\'eau salée.',
+          'Pendant ce temps, faites fondre les poireaux et les champignons émincés 10 min à la poêle avec l\'ail et un filet d\'huile d\'olive.',
+          'Versez la crème d\'avoine, laissez épaissir 3 min à feu doux.',
+          'Mélangez les pâtes égouttées à la sauce avec l\'emmental râpé et un tour de poivre.'
+        ]
+      },
+      {
+        id: 'reste-chili-avocat',
+        title: 'Reste de chili aux haricots rouges et riz, demi-avocat',
+        categories: ['Végétarien', 'Rapide'],
+        prepTime: '5 min',
+        cookTime: '5 min',
+        cost: 2.0,
+        ingredients: [
+          '1 portion de chili aux haricots rouges de la veille',
+          '1 portion de riz cuit',
+          '1/2 avocat tranché',
+          '1 quartier de citron vert'
+        ],
+        steps: [
+          'Réchauffez doucement le chili et le riz à la casserole ou au micro-ondes.',
+          'Disposez le demi-avocat en lamelles sur le dessus et arrosez de jus de citron vert.'
+        ]
+      },
+      {
+        id: 'curry-lentilles-coco',
+        title: 'Curry doux de lentilles corail au lait de coco, gingembre et carottes',
+        categories: ['Végétarien', 'Asiatique / Épicé', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '20 min',
+        cost: 6.0,
+        ingredients: [
+          '180 g de lentilles corail rincées',
+          '250 ml de lait de coco bio',
+          '3 carottes en fines rondelles',
+          '2 cm de gingembre frais râpé',
+          '1 oignon, 1 c. à c. de curry doux',
+          '1 citron vert, 100 g de riz'
+        ],
+        steps: [
+          'Faites revenir l\'oignon, le gingembre râpé et le curry 3 min dans un filet d\'huile.',
+          'Ajoutez les rondelles de carottes, les lentilles corail, le lait de coco et 250 ml d\'eau.',
+          'Laissez mijoter à feu doux 18 à 20 min en remuant de temps en temps.',
+          'Servez chaud avec un filet de citron vert et un peu de riz.'
+        ]
+      },
+      {
+        id: 'maquereaux-couscous-mais',
+        title: 'Maquereaux au naturel, couscous de maïs au citron et endives',
+        categories: ['Poisson', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '5 min',
+        cost: 4.5,
+        ingredients: [
+          '1 boîte de filets de maquereaux au naturel',
+          '80 g de couscous de maïs (pour 1 pers.)',
+          '2 endives émincées',
+          '1/2 citron jaune (jus et zeste)',
+          'Huile d\'olive, ciboulette ou persil'
+        ],
+        steps: [
+          'Faites gonfler le couscous de maïs 5 min dans son volume d\'eau bouillante salée, puis égrenez avec un filet d\'huile d\'olive et le jus de citron.',
+          'Émincez les endives et assaisonnez-les légèrement.',
+          'Disposez les filets de maquereaux égouttés sur l\'assiette avec le couscous de maïs et les endives.'
+        ]
+      },
+      {
+        id: 'dinde-miso-gingembre',
+        title: 'Escalopes de dinde sauce miso-gingembre, riz basmati et brocolis',
+        categories: ['Viande', 'Asiatique / Épicé', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 8.5,
+        ingredients: [
+          '2 escalopes de dinde (300 g, Boucher local)',
+          '1 c. à s. de pâte miso + 1 c. à s. de sauce soja',
+          '2 cm de gingembre râpé',
+          '150 g de riz basmati',
+          '1 tête de brocoli en fleurettes',
+          '1 filet de citron vert'
+        ],
+        steps: [
+          'Faites cuire le riz basmati et les fleurettes de brocoli à la vapeur (10 min).',
+          'Délayez le miso, la sauce soja, le gingembre et 3 c. à s. d\'eau tiède.',
+          'Saisissez les escalopes de dinde coupées en lanières 5 min à la poêle, baissez le feu et versez la sauce miso pour laquer la viande 2 min.',
+          'Servez aussitôt avec le riz, les brocolis et un trait de citron vert.'
+        ]
+      },
+      {
+        id: 'sardines-veloute-carottes',
+        title: 'Sardines sur pain au levain grillé, avocat et velouté de carottes au lait de coco',
+        categories: ['Poisson', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '20 min',
+        cost: 6.5,
+        ingredients: [
+          '1 boîte de sardines à l\'huile d\'olive',
+          '4 tranches de pain au levain maison',
+          '1 avocat mûr + 1/2 citron vert',
+          '500 g de carottes',
+          '150 ml de lait de coco bio',
+          '1 cm de gingembre frais'
+        ],
+        steps: [
+          'Faites cuire les carottes en rondelles avec le gingembre dans de l\'eau salée pendant 18 min, puis mixez avec le lait de coco.',
+          'Faites griller les tranches de pain au levain, écrasez l\'avocat dessus avec un filet de citron vert et déposez les sardines.',
+          'Dégustez les tartines accompagnées du velouté chaud.'
+        ]
+      },
+      {
+        id: 'boeuf-asiatique-courgettes',
+        title: 'Bœuf haché sauté façon asiatique (soja, gingembre), courgettes et riz',
+        categories: ['Viande', 'Asiatique / Épicé', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 9.0,
+        ingredients: [
+          '300 g de bœuf haché (Boucher local)',
+          '2 courgettes en demi-rondelles',
+          '2 c. à s. de sauce soja',
+          '2 cm de gingembre râpé + 1 gousse d\'ail',
+          '2 tiges de cébette',
+          '150 g de riz basmati'
+        ],
+        steps: [
+          'Faites cuire le riz basmati selon les indications.',
+          'Saisissez le bœuf haché à feu vif avec l\'ail et le gingembre pendant 5 minutes.',
+          'Ajoutez les courgettes et la sauce soja, faites sauter 6 à 8 min pour qu\'elles restent légèrement croquantes.',
+          'Parsemez de cébette ciselée et servez sur le riz.'
+        ]
+      },
+      // --- 6 RECETTES SUPPLÉMENTAIRES POUR LA VARIÉTÉ ---
+      {
+        id: 'galettes-avoine-courgettes',
+        title: 'Galettes croustillantes aux flocons d\'avoine, courgettes et carottes râpées',
+        categories: ['Végétarien', 'Rapide'],
+        prepTime: '15 min',
+        cookTime: '10 min',
+        cost: 5.0,
+        ingredients: [
+          '100 g de flocons d\'avoine',
+          '1 courgette + 2 carottes râpées',
+          '2 œufs',
+          '1 oignon ciselé, cumin, persil',
+          'Salade verte ou mâche pour accompagner'
+        ],
+        steps: [
+          'Pressez légèrement la courgette râpée pour retirer l\'excédent d\'eau.',
+          'Mélangez les légumes râpés, les flocons d\'avoine, les œufs, l\'oignon et les épices. Laissez reposer 5 min.',
+          'Formez des galettes et faites-les dorer 4 min par face dans une poêle huilée. Servez avec une salade.'
+        ]
+      },
+      {
+        id: 'haddock-poireaux-avoine',
+        title: 'Filet de haddock poché, fondue de poireaux à la crème d\'avoine et riz',
+        categories: ['Poisson'],
+        prepTime: '10 min',
+        cookTime: '20 min',
+        cost: 11.0,
+        ingredients: [
+          '300 g de filet de haddock fumé (Grand Frais)',
+          '3 poireaux émincés',
+          '15 cl de crème d\'avoine bio',
+          '150 g de riz',
+          '1 filet de citron jaune, poivre'
+        ],
+        steps: [
+          'Faites fondre les poireaux émincés 15 min à couvert dans un filet d\'huile d\'olive, puis ajoutez la crème d\'avoine.',
+          'Pochez le haddock 6 à 8 min dans de l\'eau frémissante (sans saler).',
+          'Servez le poisson effeuillé sur la fondue de poireaux avec le riz et un trait de citron.'
+        ]
+      },
+      {
+        id: 'bowl-quinoa-patate-douce',
+        title: 'Bowl tiède au quinoa, patate douce rôtie, avocat et sauce miso-citron vert',
+        categories: ['Végétarien', 'Asiatique / Épicé'],
+        prepTime: '15 min',
+        cookTime: '25 min',
+        cost: 7.0,
+        ingredients: [
+          '150 g de quinoa',
+          '1 grosse patate douce en dés',
+          '1 avocat, 2 carottes râpées',
+          '1 c. à s. de miso + jus d\'1/2 citron vert + 2 c. à s. d\'huile d\'olive',
+          '2 œufs mollets (optionnel)'
+        ],
+        steps: [
+          'Rôtissez les dés de patate douce 25 min au four à 200 °C avec un filet d\'huile.',
+          'Faites cuire le quinoa 15 min. Fouettez le miso, le citron vert, l\'huile et 1 c. à s. d\'eau pour la sauce.',
+          'Assemblez dans deux bols avec l\'avocat, les carottes râpées et la sauce miso.'
+        ]
+      },
+      {
+        id: 'salade-lentilles-maquereaux',
+        title: 'Salade tiède de lentilles vertes, carottes, maquereaux au naturel et citron',
+        categories: ['Poisson', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '20 min',
+        cost: 6.5,
+        ingredients: [
+          '160 g de lentilles vertes',
+          '2 carottes en petits dés',
+          '2 boîtes de maquereaux au naturel',
+          '1 échalote ciselée, persil',
+          'Vinaigrette moutarde, huile d\'olive et citron'
+        ],
+        steps: [
+          'Faites cuire les lentilles avec les dés de carottes 20 min dans de l\'eau frémissante.',
+          'Égouttez, ajoutez l\'échalote, le persil et la vinaigrette citronnée.',
+          'Déposez les filets de maquereaux sur les lentilles tièdes.'
+        ]
+      },
+      {
+        id: 'poulet-panko-couscous',
+        title: 'Aiguillettes de poulet croustillantes au panko, couscous de maïs et courgettes',
+        categories: ['Viande', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 8.5,
+        ingredients: [
+          '300 g de filets de poulet en aiguillettes (Boucher local)',
+          '60 g de panure panko, 1 œuf',
+          '150 g de couscous de maïs',
+          '2 courgettes sautées au citron',
+          'Huile d\'olive, herbes de Provence'
+        ],
+        steps: [
+          'Panez les aiguillettes de poulet dans l\'œuf puis dans le panko et faites-les dorer 6 min à la poêle.',
+          'Faites sauter les courgettes 8 min et préparez le couscous de maïs en 5 min à l\'eau bouillante.',
+          'Servez le tout bien chaud avec un filet de citron.'
+        ]
+      },
+      {
+        id: 'pates-haricots-rouges-tomate',
+        title: 'Pâtes aux haricots rouges, sauce tomate au gingembre et courgettes',
+        categories: ['Végétarien', 'Rapide'],
+        prepTime: '10 min',
+        cookTime: '15 min',
+        cost: 5.5,
+        ingredients: [
+          '200 g de pâtes',
+          '1 boîte de haricots rouges rincés',
+          '1 boîte de tomates concassées',
+          '1 courgette en petits dés',
+          '1 cm de gingembre râpé, origan, huile d\'olive'
+        ],
+        steps: [
+          'Faites revenir les dés de courgette et le gingembre 5 min à la poêle.',
+          'Ajoutez les tomates concassées, les haricots rouges et l\'origan, laissez mijoter 10 min.',
+          'Servez sur les pâtes cuites al dente.'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. CONFIGURATION DES JOURS ET PRÉSENCES DU FOYER
+    // =========================================================================
+    const DAYS_CONFIG = [
+      { key: 'samedi',   label: 'Samedi',   lunchGuests: 2, dinnerGuests: 2 },
+      { key: 'dimanche', label: 'Dimanche', lunchGuests: 2, dinnerGuests: 2 },
+      { key: 'lundi',    label: 'Lundi',    lunchGuests: 2, dinnerGuests: 2 },
+      { key: 'mardi',    label: 'Mardi',    lunchGuests: 1, dinnerGuests: 2 },
+      { key: 'mercredi', label: 'Mercredi', lunchGuests: 1, dinnerGuests: 2 },
+      { key: 'jeudi',    label: 'Jeudi',    lunchGuests: 0, dinnerGuests: 2 },
+      { key: 'vendredi', label: 'Vendredi', lunchGuests: 0, dinnerGuests: 2 }
+    ];
+
+    // Liste de courses de base organisée par enseigne
+    const DEFAULT_GROCERIES = {
+      boucher: {
+        store: 'Boucher local',
+        subtitle: 'Viandes',
+        estimatedCost: 15.50,
+        items: [
+          { id: 'b1', name: '2 cuisses de poulet (~550 g)', price: 4.50, checked: false },
+          { id: 'b2', name: '2 escalopes de dinde (~300 g)', price: 4.50, checked: false },
+          { id: 'b3', name: '300 g de bœuf haché', price: 5.00, checked: false },
+          { id: 'b4', name: 'Allumettes nature (optionnel)', price: 1.50, checked: false }
+        ]
+      },
+      grandfrais: {
+        store: 'Grand Frais / Marchés',
+        subtitle: 'Fruits, légumes & poisson frais',
+        estimatedCost: 41.00,
+        items: [
+          { id: 'g1', name: 'Dos de cabillaud (~300 g)', price: 8.50, checked: false },
+          { id: 'g2', name: '1 kg de carottes (sables ou jaunes)', price: 2.00, checked: false },
+          { id: 'g3', name: '1 kg de poireaux', price: 2.50, checked: false },
+          { id: 'g4', name: '1 kg de patates douces', price: 2.00, checked: false },
+          { id: 'g5', name: '3 courgettes (~700 g)', price: 2.20, checked: false },
+          { id: 'g6', name: '1 tête de brocoli + 400 g champignons', price: 4.30, checked: false },
+          { id: 'g7', name: '3 endives + 2 avocats', price: 5.00, checked: false },
+          { id: 'g8', name: 'Gingembre frais, 2 citrons jaunes, 2 citrons verts', price: 3.50, checked: false },
+          { id: 'g9', name: 'Cébette, ail, oignons', price: 2.00, checked: false },
+          { id: 'g10', name: 'Fruits de saison (kiwis, clémentines, pommes)', price: 4.00, checked: false },
+          { id: 'g11', name: 'Conserves poisson (sardines + maquereaux au naturel)', price: 5.00, checked: false }
+        ]
+      },
+      carrefour: {
+        store: 'Carrefour / Magasins bio',
+        subtitle: 'Crèmerie, œufs, levain & épicerie',
+        estimatedCost: 32.50,
+        items: [
+          { id: 'c1', name: '12 œufs bio / plein air', price: 4.50, checked: false },
+          { id: 'c2', name: '2 briquettes crème d\'avoine bio (200 ml)', price: 3.00, checked: false },
+          { id: 'c3', name: '1 plaquette beurre végétal Flora (250 g)', price: 2.30, checked: false },
+          { id: 'c4', name: '1 pot skyr de brebis (400 g) + emmental râpé', price: 5.70, checked: false },
+          { id: 'c5', name: 'Farines pain au levain (épeautre + T80/seigle)', price: 6.00, checked: false },
+          { id: 'c6', name: '1 pot confiture allégée', price: 3.50, checked: false },
+          { id: 'c7', name: '1 boîte lait de coco bio (400 ml) + haricots rouges', price: 3.20, checked: false },
+          { id: 'c8', name: 'Féculents selon stocks (riz, pâtes, lentilles, quinoa, couscous maïs)', price: 4.30, checked: false }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. ÉTAT DE L'APPLICATION (EN MÉMOIRE)
+    // =========================================================================
+    let state = {
+      activeTab: 'menu',
+      activeFilter: 'Toutes',
+      currentWeek: {
+        title: 'Semaine du Samedi 12 au Vendredi 18 Décembre',
+        meals: [
+          { lunch: 'risotto-poireaux', dinner: 'cabillaud-panko' },        // Samedi
+          { lunch: 'poulet-citron-quinoa', dinner: 'soupe-miso' },         // Dimanche
+          { lunch: 'chili-haricots-rouges', dinner: 'pates-creme-avoine' },// Lundi
+          { lunch: 'reste-chili-avocat', dinner: 'curry-lentilles-coco' }, // Mardi (1p / 2p)
+          { lunch: 'maquereaux-couscous-mais', dinner: 'dinde-miso-gingembre' }, // Mercredi (1p / 2p)
+          { lunch: null, dinner: 'sardines-veloute-carottes' },            // Jeudi (Absent / 2p)
+          { lunch: null, dinner: 'boeuf-asiatique-courgettes' }            // Vendredi (Absent / 2p)
+        ],
+        groceries: JSON.parse(JSON.stringify(DEFAULT_GROCERIES))
+      },
+      archives: [
+        {
+          id: 'arch-demo-1',
+          title: 'Semaine du 5 au 11 Décembre (Hiver cocooning)',
+          archivedAt: '11/12/2026',
+          budget: 87.50,
+          meals: [
+            { lunch: 'bowl-quinoa-patate-douce', dinner: 'haddock-poireaux-avoine' },
+            { lunch: 'poulet-panko-couscous', dinner: 'soupe-miso' },
+            { lunch: 'galettes-avoine-courgettes', dinner: 'pates-haricots-rouges-tomate' },
+            { lunch: 'salade-lentilles-maquereaux', dinner: 'curry-lentilles-coco' },
+            { lunch: 'maquereaux-couscous-mais', dinner: 'dinde-miso-gingembre' },
+            { lunch: null, dinner: 'sardines-veloute-carottes' },
+            { lunch: null, dinner: 'boeuf-asiatique-courgettes' }
+          ]
+        }
+      ],
+      modalRecipeId: null,
+      swapTarget: { dayIdx: null, slot: null }
+    };
+
+    // =========================================================================
+    // 4. UTILITAIRES
+    // =========================================================================
+    function getRecipe(id) {
+      return RECIPES.find(r => r.id === id) || null;
+    }
+
+    function calculateWeekBudget(groceries) {
+      let total = 0;
+      Object.values(groceries).forEach(group => {
+        group.items.forEach(item => total += item.price);
+      });
+      return total;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter bg-ink text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-terracotta-500 shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION PAR ONGLETS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['menu', 'recipes', 'archives'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-terracotta-600', 'shadow-sm', 'font-semibold');
+          btn.classList.remove('text-muted', 'font-medium');
+        } else {
+          btn.classList.remove('bg-white', 'text-terracotta-600', 'shadow-sm', 'font-semibold');
+          btn.classList.add('text-muted', 'font-medium');
+        }
+      });
+      if (tab === 'recipes') renderRecipesCatalog();
+      if (tab === 'archives') renderArchives();
+    }
+
+    // =========================================================================
+    // 6. RENDU : MENU DE LA SEMAINE & LISTE DE COURSES
+    // =========================================================================
+    function renderCurrentWeek() {
+      document.getElementById('current-week-title').textContent = state.currentWeek.title;
+      const totalBudget = calculateWeekBudget(state.currentWeek.groceries);
+      document.getElementById('week-budget-badge').textContent = `Budget estimé : ~${totalBudget.toFixed(0)} €`;
+      document.getElementById('grocery-total-display').textContent = `Total estimé : ${totalBudget.toFixed(2).replace('.', ',')} €`;
+
+      const grid = document.getElementById('week-grid');
+      grid.innerHTML = DAYS_CONFIG.map((day, idx) => {
+        const dayMeals = state.currentWeek.meals[idx];
+        const lunchRecipe = dayMeals.lunch ? getRecipe(dayMeals.lunch) : null;
+        const dinnerRecipe = dayMeals.dinner ? getRecipe(dayMeals.dinner) : null;
+
+        let lunchBadge = '';
+        if (day.lunchGuests === 2) lunchBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700">2 pers.</span>';
+        else if (day.lunchGuests === 1) lunchBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">1 pers.</span>';
+        else lunchBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sand text-muted">Absent</span>';
+
+        return `
+          <article class="bg-white rounded-2xl border border-sand p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-sage-600/40 transition-colors">
+            <div class="flex items-center justify-between border-b border-sand pb-2.5">
+              <h3 class="font-serif-title text-lg font-bold text-ink">${day.label}</h3>
+              <span class="text-xs text-muted">Jour ${idx + 1}</span>
+            </div>
+
+            <!-- Déjeuner -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Déjeuner</span>
+                ${lunchBadge}
+              </div>
+              ${day.lunchGuests === 0 ? `
+                <div class="p-3 rounded-xl bg-cream/80 border border-dashed border-sand text-xs text-muted italic">
+                  Pas de repas à la maison
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl bg-cream/70 border border-sand/80 group">
+                  <button onclick="openRecipeModal('${lunchRecipe ? lunchRecipe.id : ''}')" class="text-left text-sm font-medium text-ink hover:text-terracotta-600 transition-colors leading-snug block w-full">
+                    ${lunchRecipe ? lunchRecipe.title : 'Aucun plat sélectionné'}
+                  </button>
+                  <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-sand/60">
+                    <button onclick="openRecipeModal('${lunchRecipe ? lunchRecipe.id : ''}')" class="text-xs font-medium text-sage-700 hover:underline">Voir recette</button>
+                    <button onclick="openSwapModal(${idx}, 'lunch')" class="text-xs font-medium text-muted hover:text-terracotta-600 transition-colors">Changer</button>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Dîner -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Dîner</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700">2 pers.</span>
+              </div>
+              <div class="p-3 rounded-xl bg-terracotta-50/50 border border-terracotta-100/80">
+                <button onclick="openRecipeModal('${dinnerRecipe ? dinnerRecipe.id : ''}')" class="text-left text-sm font-medium text-ink hover:text-terracotta-600 transition-colors leading-snug block w-full">
+                  ${dinnerRecipe ? dinnerRecipe.title : 'Aucun plat sélectionné'}
+                </button>
+                <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-terracotta-100/70">
+                  <button onclick="openRecipeModal('${dinnerRecipe ? dinnerRecipe.id : ''}')" class="text-xs font-medium text-sage-700 hover:underline">Voir recette</button>
+                  <button onclick="openSwapModal(${idx}, 'dinner')" class="text-xs font-medium text-muted hover:text-terracotta-600 transition-colors">Changer</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderGroceries();
+    }
+
+    function renderGroceries() {
+      const container = document.getElementById('grocery-list-container');
+      container.innerHTML = Object.entries(state.currentWeek.groceries).map(([key, group]) => {
+        const subtotal = group.items.reduce((acc, it) => acc + it.price, 0);
+        return `
+          <div class="bg-cream/60 rounded-xl border border-sand p-4 flex flex-col">
+            <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-sand">
+              <div>
+                <h4 class="font-serif-title font-bold text-base text-ink">${group.store}</h4>
+                <p class="text-xs text-muted">${group.subtitle}</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-sand text-sage-700 shrink-0">
+                ~${subtotal.toFixed(2).replace('.', ',')} €
+              </span>
+            </div>
+            <ul class="space-y-2.5 flex-1">
+              ${group.items.map(item => `
+                <li>
+                  <label class="flex items-start gap-2.5 cursor-pointer select-none group">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleGroceryItem('${key}', '${item.id}')" class="mt-0.5 rounded border-sand text-sage-600 focus:ring-sage-600 w-4 h-4">
+                    <span class="text-sm flex-1 leading-snug ${item.checked ? 'line-through text-muted' : 'text-ink'}">
+                      ${item.name}
+                    </span>
+                    <span class="text-xs text-muted shrink-0">${item.price.toFixed(2).replace('.', ',')} €</span>
+                  </label>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleGroceryItem(groupKey, itemId) {
+      const item = state.currentWeek.groceries[groupKey].items.find(i => i.id === itemId);
+      if (item) {
+        item.checked = !item.checked;
+        renderGroceries();
+      }
+    }
+
+    function resetCheckedGroceries() {
+      Object.values(state.currentWeek.groceries).forEach(g => g.items.forEach(i => i.checked = false));
+      renderGroceries();
+      showToast('Liste de courses réinitialisée.');
+    }
+
+    // =========================================================================
+    // 7. ACTIONS DE LA SEMAINE (GÉNÉRER, COPIER POUR ISABELLE, CHANGER PLAT)
+    // =========================================================================
+    function generateNewWeek() {
+      const pool = [...RECIPES].sort(() => Math.random() - 0.5);
+      let cursor = 0;
+      const pick = () => {
+        const r = pool[cursor % pool.length];
+        cursor++;
+        return r.id;
+      };
+
+      state.currentWeek.meals = DAYS_CONFIG.map(day => ({
+        lunch: day.lunchGuests === 0 ? null : pick(),
+        dinner: pick()
+      }));
+      state.currentWeek.title = 'Nouvelle semaine générée (Samedi au Vendredi)';
+      renderCurrentWeek();
+      showToast('Une nouvelle semaine variée a été composée !');
+    }
+
+    function copyForIsabelle() {
+      const lines = [];
+      lines.push(`À : isabelle.pittino@gmail.com`);
+      lines.push(`Objet : ${state.currentWeek.title} — Menus & Liste de courses`);
+      lines.push('');
+      lines.push('Coucou Isabelle,');
+      lines.push('Voici notre plan de repas de la semaine (du samedi au vendredi) :');
+      lines.push('');
+      lines.push('Petits-déjeuners (2 pers. / jour) : Tartines de pain au levain maison, beurre végétal Flora et confiture allégée.');
+      lines.push('');
+
+      DAYS_CONFIG.forEach((day, idx) => {
+        const m = state.currentWeek.meals[idx];
+        const lTitle = day.lunchGuests === 0 ? 'Absent' : (getRecipe(m.lunch)?.title || '-');
+        const dTitle = getRecipe(m.dinner)?.title || '-';
+        const lLabel = day.lunchGuests === 0 ? 'Déj : Absent' : `Déj (${day.lunchGuests} pers.) : ${lTitle}`;
+        lines.push(`• ${day.label} — ${lLabel} | Dîner (2 pers.) : ${dTitle}`);
+      });
+
+      lines.push('');
+      lines.push('--- LISTE DE COURSES PAR ENSEIGNE ---');
+      Object.values(state.currentWeek.groceries).forEach(group => {
+        const sub = group.items.reduce((a, b) => a + b.price, 0);
+        lines.push(`\n[${group.store} — ~${sub.toFixed(2).replace('.', ',')} €]`);
+        group.items.forEach(it => lines.push(`- ${it.name}`));
+      });
+
+      const total = calculateWeekBudget(state.currentWeek.groceries);
+      lines.push(`\nBudget total estimé : ${total.toFixed(2).replace('.', ',')} €`);
+
+      const textToCopy = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Menu & liste copiés ! Prêt à coller pour isabelle.pittino@gmail.com.');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openSwapModal(dayIdx, slot) {
+      state.swapTarget = { dayIdx, slot };
+      const dayLabel = DAYS_CONFIG[dayIdx].label;
+      const slotLabel = slot === 'lunch' ? 'Déjeuner' : 'Dîner';
+      document.getElementById('ms-subtitle').textContent = `${dayLabel} · ${slotLabel}`;
+      document.getElementById('swap-search').value = '';
+      renderSwapOptions();
+      openModal('modal-swap');
+    }
+
+    function renderSwapOptions() {
+      const q = document.getElementById('swap-search').value.toLowerCase().trim();
+      const filtered = RECIPES.filter(r =>
+        r.title.toLowerCase().includes(q) ||
+        r.categories.some(c => c.toLowerCase().includes(q))
+      );
+      const list = document.getElementById('swap-options-list');
+      list.innerHTML = filtered.map(r => `
+        <button onclick="selectSwapRecipe('${r.id}')" class="w-full text-left p-3.5 rounded-xl border border-sand hover:border-terracotta-500 hover:bg-terracotta-50/40 transition-all flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-ink">${r.title}</p>
+            <p class="text-xs text-muted mt-0.5">${r.categories.join(' · ')} · Prép ${r.prepTime}</p>
+          </div>
+          <span class="text-xs font-semibold text-terracotta-600 shrink-0">Choisir</span>
+        </button>
+      `).join('');
+    }
+
+    function selectSwapRecipe(recipeId) {
+      const { dayIdx, slot } = state.swapTarget;
+      state.currentWeek.meals[dayIdx][slot] = recipeId;
+      closeModal('modal-swap');
+      renderCurrentWeek();
+      showToast('Plat remplacé dans le menu de la semaine.');
+    }
+
+    // =========================================================================
+    // 8. MODALE DÉTAIL RECETTE & ASSIGNATION
+    // =========================================================================
+    function openRecipeModal(recipeId) {
+      const recipe = getRecipe(recipeId);
+      if (!recipe) return;
+      state.modalRecipeId = recipeId;
+
+      document.getElementById('mr-title').textContent = recipe.title;
+      document.getElementById('mr-tags').innerHTML = recipe.categories.map(c =>
+        `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700">${c}</span>`
+      ).join('');
+      document.getElementById('mr-meta').innerHTML = `
+        <span><strong>Préparation :</strong> ${recipe.prepTime}</span>
+        <span><strong>Cuisson :</strong> ${recipe.cookTime}</span>
+        <span><strong>Coût estimé :</strong> ~${recipe.cost.toFixed(2).replace('.', ',')} €</span>
+      `;
+      document.getElementById('mr-ingredients').innerHTML = recipe.ingredients.map(ing =>
+        `<li class="flex items-start gap-2"><span class="text-terracotta-500 font-bold">•</span><span>${ing}</span></li>`
+      ).join('');
+      document.getElementById('mr-steps').innerHTML = recipe.steps.map((st, i) =>
+        `<li class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-terracotta-50 text-terracotta-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span><span>${st}</span></li>`
+      ).join('');
+
+      openModal('modal-recipe');
+    }
+
+    function assignCurrentModalRecipe() {
+      const dayIdx = parseInt(document.getElementById('mr-assign-day').value, 10);
+      const slot = document.getElementById('mr-assign-slot').value;
+      if (slot === 'lunch' && DAYS_CONFIG[dayIdx].lunchGuests === 0) {
+        showToast(`Pas de déjeuner prévu le ${DAYS_CONFIG[dayIdx].label} (absent). Choisissez le dîner.`);
+        return;
+      }
+      state.currentWeek.meals[dayIdx][slot] = state.modalRecipeId;
+      closeModal('modal-recipe');
+      renderCurrentWeek();
+      showToast(`Ajouté au ${DAYS_CONFIG[dayIdx].label} (${slot === 'lunch' ? 'Déjeuner' : 'Dîner'}).`);
+    }
+
+    // =========================================================================
+    // 9. ONGLET 2 : CATALOGUE DE RECETTES
+    // =========================================================================
+    const FILTER_CATEGORIES = ['Toutes', 'Végétarien', 'Poisson', 'Viande', 'Asiatique / Épicé', 'Rapide'];
+
+    function setRecipeFilter(cat) {
+      state.activeFilter = cat;
+      renderRecipesCatalog();
+    }
+
+    function renderRecipesCatalog() {
+      const filtersEl = document.getElementById('recipe-filters');
+      filtersEl.innerHTML = FILTER_CATEGORIES.map(cat => `
+        <button onclick="setRecipeFilter('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+          state.activeFilter === cat
+            ? 'bg-sage-600 text-white shadow-xs'
+            : 'bg-cream text-muted border border-sand hover:text-ink'
+        }">${cat}</button>
+      `).join('');
+
+      const q = (document.getElementById('recipe-search').value || '').toLowerCase().trim();
+      const filtered = RECIPES.filter(r => {
+        const matchCat = state.activeFilter === 'Toutes' || r.categories.includes(state.activeFilter);
+        const matchQuery = !q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.toLowerCase().includes(q));
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('recipes-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-muted bg-white rounded-2xl border border-sand">Aucune recette ne correspond à votre recherche.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <article class="bg-white rounded-2xl border border-sand p-5 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              ${r.categories.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-100">${c}</span>`).join('')}
+            </div>
+            <h3 class="font-serif-title text-lg font-bold text-ink leading-snug">${r.title}</h3>
+            <p class="text-xs text-muted mt-2">Prép. ${r.prepTime} · Cuisson ${r.cookTime} · ~${r.cost.toFixed(2).replace('.', ',')} €</p>
+          </div>
+          <div class="pt-3 border-t border-sand flex items-center justify-between">
+            <span class="text-xs text-muted">${r.ingredients.length} ingrédients</span>
+            <button onclick="openRecipeModal('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-terracotta-50 hover:bg-terracotta-500 text-terracotta-600 hover:text-white text-xs font-semibold transition-colors">
+              Consulter & Ajouter
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. ONGLET 3 : ARCHIVES
+    // =========================================================================
+    function openArchiveModal() {
+      document.getElementById('archive-title-input').value = state.currentWeek.title;
+      openModal('modal-archive');
+    }
+
+    function confirmArchiveWeek() {
+      const title = document.getElementById('archive-title-input').value.trim() || state.currentWeek.title;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      state.archives.unshift({
+        id: 'arch-' + Date.now(),
+        title,
+        archivedAt: dateStr,
+        budget: calculateWeekBudget(state.currentWeek.groceries),
+        meals: JSON.parse(JSON.stringify(state.currentWeek.meals))
+      });
+      closeModal('modal-archive');
+      updateArchiveBadge();
+      if (state.activeTab === 'archives') renderArchives();
+      showToast(`Semaine « ${title} » archivée !`);
+    }
+
+    function updateArchiveBadge() {
+      document.getElementById('archive-count-badge').textContent = state.archives.length;
+    }
+
+    function restoreArchive(archId) {
+      const arch = state.archives.find(a => a.id === archId);
+      if (!arch) return;
+      state.currentWeek.title = arch.title;
+      state.currentWeek.meals = JSON.parse(JSON.stringify(arch.meals));
+      renderCurrentWeek();
+      switchTab('menu');
+      showToast(`Semaine « ${arch.title} » restaurée comme semaine en cours.`);
+    }
+
+    function deleteArchive(archId) {
+      state.archives = state.archives.filter(a => a.id !== archId);
+      updateArchiveBadge();
+      renderArchives();
+      showToast('Semaine supprimée des archives.');
+    }
+
+    function renderArchives() {
+      const container = document.getElementById('archives-list');
+      if (state.archives.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-sand p-10 text-center text-muted">Aucune semaine archivée pour le moment.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.archives.map(arch => `
+        <div class="bg-white rounded-2xl border border-sand p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sand">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-muted">Archivée le ${arch.archivedAt}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-terracotta-50 text-terracotta-600">~${arch.budget.toFixed(2).replace('.', ',')} €</span>
+              </div>
+              <h3 class="font-serif-title text-xl font-bold text-ink">${arch.title}</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="restoreArchive('${arch.id}')" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition-colors">
+                Restaurer comme semaine en cours
+              </button>
+              <button onclick="deleteArchive('${arch.id}')" class="px-3 py-2 rounded-xl bg-cream hover:bg-red-50 text-muted hover:text-red-600 border border-sand text-xs font-medium transition-colors">
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            ${DAYS_CONFIG.map((day, i) => {
+              const m = arch.meals[i];
+              const l = day.lunchGuests === 0 ? 'Absent' : (getRecipe(m.lunch)?.title || '-');
+              const d = getRecipe(m.dinner)?.title || '-';
+              return `
+                <div class="p-3 rounded-xl bg-cream/70 border border-sand/80 space-y-1">
+                  <p class="font-bold text-ink">${day.label}</p>
+                  <p class="text-muted"><strong class="text-ink/80">Déj :</strong> ${l}</p>
+                  <p class="text-muted"><strong class="text-ink/80">Dîner :</strong> ${d}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. INITIALISATION
+    // =========================================================================
+    window.onload = function () {
+      renderCurrentWeek();
+      updateArchiveBadge();
+    };
+  </script>
+</body>
+</html>
